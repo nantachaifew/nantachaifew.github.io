@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เรียนรู้เรื่อง Deadlock (วงจรอับ) | OS Educational Media</title>
+    <!-- Google Fonts: Sarabun & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="logo-icon">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="9" y1="3" x2="9" y2="21"></line>
+                    <line x1="15" y1="3" x2="15" y2="21"></line>
+                    <line x1="3" y1="9" x2="21" y2="9"></line>
+                    <line x1="3" y1="15" x2="21" y2="15"></line>
+                </svg>
+                <span>OS Deadlock Learn</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#about" class="nav-link">Deadlock คืออะไร</a>
+                <a href="#conditions" class="nav-link">4 เงื่อนไข</a>
+                <a href="#simulation" class="nav-link">แผนภาพ RAG</a>
+                <a href="#game" class="nav-link nav-btn">เล่นเกมจัดสรร</a>
+            </nav>
+            <button class="mobile-nav-toggle" aria-label="เมนู">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-nav-drawer">
+        <a href="#about" class="mobile-nav-link">Deadlock คืออะไร</a>
+        <a href="#conditions" class="mobile-nav-link">4 เงื่อนไข</a>
+        <a href="#simulation" class="mobile-nav-link">แผนภาพ RAG</a>
+        <a href="#game" class="mobile-nav-link mobile-nav-btn">เล่นเกมจัดสรร</a>
+    </div>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="container hero-container">
+                <div class="hero-content">
+                    <span class="badge">ระบบปฏิบัติการ (Operating Systems)</span>
+                    <h1 class="hero-title">ไขปริศนา <span class="highlight-blue">Deadlock</span><br><span class="subtitle-th">(วงจรอับ) ของคอมพิวเตอร์</span></h1>
+                    <p class="hero-desc">
+                        เมื่อโปรเซสในคอมพิวเตอร์ต่างแย่งชิงและรอคอยทรัพยากรกันเป็นวงกลม จนระบบหยุดชะงัก... มาเรียนรู้ เข้าใจ และทดลองแก้ไขปัญหานี้ผ่านแอนิเมชันและเกมจำลองแสนสนุก!
+                    </p>
+                    <div class="hero-cta-group">
+                        <a href="#simulation" class="btn btn-primary">
+                            <span>ทดลองสร้างวงจรอับ</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </a>
+                        <a href="#game" class="btn btn-secondary">เล่นเกม Banker's Game</a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <!-- SVG illustration of Deadlock Concept -->
+                    <div class="visual-card">
+                        <svg viewBox="0 0 400 300" width="100%" height="100%" class="svg-deadlock-ill">
+                            <!-- Definitions for glow effects and arrows -->
+                            <defs>
+                                <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0d6efd" flood-opacity="0.3" />
+                                </filter>
+                                <marker id="arrow" viewBox="0 0 10 10" refX="28" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6" />
+                                </marker>
+                                <marker id="arrow-red" viewBox="0 0 10 10" refX="28" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444" />
+                                </marker>
+                            </defs>
+
+                            <!-- Background Grid Elements -->
+                            <g opacity="0.05">
+                                <line x1="50" y1="0" x2="50" y2="300" stroke="#000" stroke-width="1"/>
+                                <line x1="150" y1="0" x2="150" y2="300" stroke="#000" stroke-width="1"/>
+                                <line x1="250" y1="0" x2="250" y2="300" stroke="#000" stroke-width="1"/>
+                                <line x1="350" y1="0" x2="350" y2="300" stroke="#000" stroke-width="1"/>
+                                <line x1="0" y1="75" x2="400" y2="75" stroke="#000" stroke-width="1"/>
+                                <line x1="0" y1="150" x2="400" y2="150" stroke="#000" stroke-width="1"/>
+                                <line x1="0" y1="225" x2="400" y2="225" stroke="#000" stroke-width="1"/>
+                            </g>
+
+                            <!-- Connecting Lines (Deadlock Cycle) -->
+                            <!-- P1 to R2 -->
+                            <path d="M 120 90 L 280 90" stroke="#ef4444" stroke-dasharray="5 3" stroke-width="3" marker-end="url(#arrow-red)" class="ill-path path-active-red"/>
+                            <!-- R2 to P2 -->
+                            <path d="M 280 90 L 280 210" stroke="#ef4444" stroke-dasharray="5 3" stroke-width="3" marker-end="url(#arrow-red)" class="ill-path path-active-red"/>
+                            <!-- P2 to R1 -->
+                            <path d="M 280 210 L 120 210" stroke="#ef4444" stroke-dasharray="5 3" stroke-width="3" marker-end="url(#arrow-red)" class="ill-path path-active-red"/>
+                            <!-- R1 to P1 -->
+                            <path d="M 120 210 L 120 90" stroke="#ef4444" stroke-dasharray="5 3" stroke-width="3" marker-end="url(#arrow-red)" class="ill-path path-active-red"/>
+
+                            <!-- Node: Process 1 (P1) -->
+                            <circle cx="120" cy="90" r="32" fill="#ffffff" stroke="#0d6efd" stroke-width="3" filter="url(#glow)"/>
+                            <text x="120" y="95" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="700" fill="#1e293b" font-size="14">P1</text>
+                            
+                            <!-- Node: Process 2 (P2) -->
+                            <circle cx="280" cy="210" r="32" fill="#ffffff" stroke="#0d6efd" stroke-width="3" filter="url(#glow)"/>
+                            <text x="280" y="215" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="700" fill="#1e293b" font-size="14">P2</text>
+
+                            <!-- Node: Resource 1 (R1) -->
+                            <rect x="88" y="178" width="64" height="64" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="3" />
+                            <text x="120" y="210" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="700" fill="#1e3a8a" font-size="12">Resource 1</text>
+                            <circle cx="120" cy="225" r="5" fill="#3b82f6" />
+
+                            <!-- Node: Resource 2 (R2) -->
+                            <rect x="248" y="58" width="64" height="64" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="3" />
+                            <text x="280" y="90" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="700" fill="#1e3a8a" font-size="12">Resource 2</text>
+                            <circle cx="280" cy="105" r="5" fill="#3b82f6" />
+
+                            <!-- Explanations in SVG -->
+                            <g class="svg-badge-hold">
+                                <rect x="30" y="130" width="70" height="24" rx="12" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+                                <text x="65" y="146" text-anchor="middle" font-family="'Sarabun', sans-serif" font-size="9" fill="#ef4444" font-weight="600">ถือครอง R1</text>
+                            </g>
+                            <g class="svg-badge-request">
+                                <rect x="300" y="130" width="70" height="24" rx="12" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+                                <text x="335" y="146" text-anchor="middle" font-family="'Sarabun', sans-serif" font-size="9" fill="#ef4444" font-weight="600">ถือครอง R2</text>
+                            </g>
+
+                            <!-- Deadlock Text Center -->
+                            <rect x="150" y="135" width="100" height="30" rx="6" fill="#ef4444" />
+                            <text x="200" y="154" text-anchor="middle" font-family="'Sarabun', sans-serif" font-weight="700" fill="#ffffff" font-size="12">DEADLOCK!</text>
+                        </svg>
+                        <div class="visual-caption">
+                            <span>แผนภาพความสัมพันธ์แบบเป็นวงกลม (Circular Wait) ที่นำไปสู่สภาวะวงจรอับ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Objectives Section -->
+        <section id="objectives" class="section bg-light">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">วัตถุประสงค์การเรียนรู้</h2>
+                    <p class="section-subtitle">สิ่งที่ผู้เรียนจะได้รับหลังจากศึกษาสื่อการสอนนี้</p>
+                </div>
+                <div class="objectives-grid">
+                    <div class="obj-card card-hover-up">
+                        <div class="obj-icon-wrapper">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="obj-icon"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                        </div>
+                        <h3>เข้าใจมโนทัศน์ (Concept)</h3>
+                        <p>อธิบายความหมายและกระบวนการเกิดสภาวะ Deadlock ในระบบปฏิบัติการได้อย่างถูกต้องและเป็นรูปธรรม</p>
+                    </div>
+                    <div class="obj-card card-hover-up">
+                        <div class="obj-icon-wrapper">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="obj-icon"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        </div>
+                        <h3>วิเคราะห์ 4 เงื่อนไข</h3>
+                        <p>วิเคราะห์และระบุเงื่อนไขพื้นฐานทั้ง 4 ประการ (Coffman Conditions) ที่เป็นจุดเริ่มต้นของการเกิดวงจรอับ</p>
+                    </div>
+                    <div class="obj-card card-hover-up">
+                        <div class="obj-icon-wrapper">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="obj-icon"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                        </div>
+                        <h3>ประยุกต์ใช้วิธีป้องกัน</h3>
+                        <p>สามารถเลือกแนวทางในการป้องกัน หลีกเลี่ยง (เช่น Banker's Algorithm) ตรวจจับ และแก้ไขปัญหา Deadlock ได้</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Deadlock (Main Content & Analogy) -->
+        <section id="about" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Deadlock คืออะไร?</h2>
+                    <p class="section-subtitle">ทำความเข้าใจปรากฏการณ์ติดขัดผ่านภาพเปรียบเทียบในชีวิตประจำวัน</p>
+                </div>
+                <div class="about-grid">
+                    <div class="about-text-content">
+                        <p class="lead-text">
+                            <strong>วงจรอับ (Deadlock)</strong> คือ สภาวะที่ทำงานต่อไปไม่ได้ในระบบคอมพิวเตอร์ เกิดขึ้นเมื่อมีโปรเซส (Processes) ตั้งแต่ 2 โปรเซสขึ้นไป ต่างก็รอคอยทรัพยากร (Resources) ที่โปรเซสอื่นถือครองอยู่ ส่งผลให้โปรเซสเหล่านั้นต้อง <strong>"รอคอยอย่างไม่มีที่สิ้นสุด"</strong> และระบบหยุดชะงักลงในที่สุด
+                        </p>
+                        
+                        <div class="analogy-card">
+                            <div class="analogy-header">
+                                <span class="analogy-tag">💡 การเปรียบเทียบ (Analogy)</span>
+                                <h4>ทางแยกรถไฟรถชนกัน หรือ ทางร่วมเลนเดียว</h4>
+                            </div>
+                            <p>
+                                ลองจินตนาการถึงรถยนต์สองคันที่ขับสวนกันบนสะพานไม้เลนเดียว (ทรัพยากรที่มีจำกัด) ต่างฝ่ายต่างขับมาถึงกลางสะพานแล้วจอดประชันหน้ากัน คันหนึ่งไม่ยอมถอยหลัง (Hold and Wait) และไม่มีใครสามารถยกอีกคันออกไปได้ (No Preemption) 
+                            </p>
+                            <p class="highlight-p">
+                                หากไม่มีใครยอมหลีกทาง หรือไม่มีเจ้าหน้าที่มาสั่งการ (OS Scheduler) รถทั้งสองคันนี้จะติดอยู่กลางสะพานไปตลอดกาล นี่แหละคือสภาวะ <strong>Deadlock</strong> ในชีวิตจริง!
+                            </p>
+                        </div>
+                    </div>
+                    <div class="about-interactive-visual">
+                        <div class="visual-toggle-card">
+                            <div class="visual-toggle-header">
+                                <span>ภาพจำลอง: สะพานเลนเดียว (Single-Lane Bridge)</span>
+                            </div>
+                            <div class="bridge-animation-container">
+                                <div class="bridge">
+                                    <div class="river"></div>
+                                    <div class="bridge-deck"></div>
+                                    <div class="car car-left">🚗</div>
+                                    <div class="car car-right">🚙</div>
+                                </div>
+                                <div class="bridge-controls">
+                                    <button class="btn btn-sm btn-outline" id="btn-simulate-bridge">จำลองการเกิดปัญหารถติด (Deadlock)</button>
+                                    <button class="btn btn-sm btn-outline" id="btn-solve-bridge" disabled>แก้ปัญหา (ถอยรถ)</button>
+                                </div>
+                                <div class="bridge-status" id="bridge-status-text">
+                                    สถานะ: รถทั้งสองคันยังไม่ได้ขับขึ้นสะพาน
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- The 4 Coffman Conditions -->
+        <section id="conditions" class="section bg-light">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">4 เงื่อนไขการเกิด Deadlock</h2>
+                    <p class="section-subtitle">วงจรอับจะเกิดขึ้นได้ ก็ต่อเมื่อเงื่อนไขทั้ง 4 ข้อนี้เกิดขึ้นพร้อมกันอย่างหลีกเลี่ยงไม่ได้</p>
+                </div>
+                
+                <div class="conditions-container">
+                    <div class="conditions-tabs">
+                        <button class="tab-btn active" data-tab="cond-1">
+                            <span class="tab-num">1</span>
+                            <span class="tab-label">Mutual Exclusion</span>
+                        </button>
+                        <button class="tab-btn" data-tab="cond-2">
+                            <span class="tab-num">2</span>
+                            <span class="tab-label">Hold and Wait</span>
+                        </button>
+                        <button class="tab-btn" data-tab="cond-3">
+                            <span class="tab-num">3</span>
+                            <span class="tab-label">No Preemption</span>
+                        </button>
+                        <button class="tab-btn" data-tab="cond-4">
+                            <span class="tab-num">4</span>
+                            <span class="tab-label">Circular Wait</span>
+                        </button>
+                    </div>
+
+                    <div class="tab-contents">
+                        <!-- Tab 1 -->
+                        <div class="tab-content active" id="cond-1">
+                            <div class="tab-content-grid">
+                                <div class="tab-text">
+                                    <h3>1. Mutual Exclusion (การไม่ใช้ร่วมกัน)</h3>
+                                    <p class="lead">ทรัพยากรในระบบต้องเป็นแบบที่ไม่สามารถใช้งานร่วมกันได้ในเวลาเดียวกัน (Non-shareable resource)</p>
+                                    <p>หมายความว่า ในขณะใดขณะหนึ่ง จะมีเพียงโปรเซสเดียวเท่านั้นที่สามารถเข้าใช้งานทรัพยากรนั้นได้ หากมีโปรเซสอื่นต้องการใช้งานทรัพยากรนั้นเพิ่มเติม โปรเซสเหล่านั้นจะต้องจอดรอจนกว่าผู้ถือครองคนปัจจุบันจะปล่อยทรัพยากรออกไป</p>
+                                    <div class="info-alert">
+                                        <strong>ตัวอย่าง:</strong> เครื่องพิมพ์ (Printer) ในขณะที่มีคนกำลังพิมพ์เอกสารอยู่ คนอื่นจะไม่สามารถสั่งปริ้นทรกแทรกเข้ามาในหน้าเดียวกันได้ ต้องรอคิวถัดไป
+                                    </div>
+                                </div>
+                                <div class="tab-graphic">
+                                    <svg viewBox="0 0 200 200" width="100%" height="100%">
+                                        <rect x="75" y="75" width="50" height="50" rx="5" fill="#eff6ff" stroke="#3b82f6" stroke-width="3"/>
+                                        <text x="100" y="105" text-anchor="middle" fill="#1e3a8a" font-weight="700" font-size="12">Printer</text>
+                                        
+                                        <!-- Process 1 Accessing -->
+                                        <circle cx="30" cy="100" r="20" fill="#ffffff" stroke="#10b981" stroke-width="3"/>
+                                        <text x="30" y="104" text-anchor="middle" font-weight="700" fill="#065f46" font-size="10">P1</text>
+                                        <path d="M 50 100 L 75 100" stroke="#10b981" stroke-width="2" marker-end="url(#arrow)"/>
+                                        <text x="62" y="92" text-anchor="middle" font-size="9" fill="#10b981" font-weight="600">ใช้งาน</text>
+
+                                        <!-- Process 2 Waiting -->
+                                        <circle cx="170" cy="100" r="20" fill="#ffffff" stroke="#f59e0b" stroke-width="3"/>
+                                        <text x="170" y="104" text-anchor="middle" font-weight="700" fill="#92400e" font-size="10">P2</text>
+                                        <path d="M 150 100 L 125 100" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+                                        <text x="138" y="92" text-anchor="middle" font-size="9" fill="#f59e0b" font-weight="600">รอคิว</text>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 2 -->
+                        <div class="tab-content" id="cond-2">
+                            <div class="tab-content-grid">
+                                <div class="tab-text">
+                                    <h3>2. Hold and Wait (การถือครองและรอคอย)</h3>
+                                    <p class="lead">โปรเซสมีการถือครองทรัพยากรอยู่อย่างน้อยหนึ่งชิ้น และกำลังรอคอยทรัพยากรเพิ่มเติมที่โปรเซสอื่นถือครองอยู่</p>
+                                    <p>โปรเซสจะไม่ยอมปล่อยทรัพยากรที่ตนเองมีอยู่แล้วในระหว่างที่กำลังรอคอย ซึ่งการกอดทรัพยากรเดิมไว้แน่นพร้อมกับยื่นมือไปขอทรัพยากรใหม่นี้ ทำให้ทรัพยากรตัวแรกนั้นไม่มีใครสามารถนำไปใช้พัฒนาต่อได้</p>
+                                    <div class="info-alert">
+                                        <strong>ตัวอย่าง:</strong> โปรเซส P1 ถือครองหน่วยความจำ (RAM) อยู่แล้ว และร้องขอการใช้งานสแกนเนอร์ (Scanner) เพิ่มเติม โดยที่ตนเองก็ยังไม่คืนหน่วยความจำนั้น
+                                    </div>
+                                </div>
+                                <div class="tab-graphic">
+                                    <svg viewBox="0 0 200 200" width="100%" height="100%">
+                                        <!-- Process P1 in middle -->
+                                        <circle cx="100" cy="100" r="25" fill="#ffffff" stroke="#3b82f6" stroke-width="3"/>
+                                        <text x="100" y="104" text-anchor="middle" font-weight="700" fill="#1e3a8a" font-size="12">P1</text>
+
+                                        <!-- Resource 1 (Allocated) -->
+                                        <rect x="15" y="75" width="45" height="50" rx="5" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+                                        <text x="37" y="105" text-anchor="middle" fill="#065f46" font-size="9" font-weight="700">RAM</text>
+                                        <path d="M 60 100 L 75 100" stroke="#10b981" stroke-width="2" marker-end="url(#arrow)"/>
+                                        <text x="68" y="92" text-anchor="middle" font-size="8" fill="#10b981" font-weight="600">ถือครอง</text>
+
+                                        <!-- Resource 2 (Request) -->
+                                        <rect x="140" y="75" width="45" height="50" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+                                        <text x="162" y="105" text-anchor="middle" fill="#92400e" font-size="8" font-weight="700">Scanner</text>
+                                        <path d="M 125 100 L 140 100" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+                                        <text x="132" y="92" text-anchor="middle" font-size="8" fill="#f59e0b" font-weight="600">ร้องขอ</text>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 3 -->
+                        <div class="tab-content" id="cond-3">
+                            <div class="tab-content-grid">
+                                <div class="tab-text">
+                                    <h3>3. No Preemption (การไม่สามารถแทรกแซงได้)</h3>
+                                    <p class="lead">ระบบปฏิบัติการไม่สามารถบังคับแย่งชิงทรัพยากรคืนมาจากโปรเซสที่กำลังถือครองอยู่ได้</p>
+                                    <p>ทรัพยากรจะถูกปลดปล่อยออกไปได้ก็ต่อเมื่อ "ความสมัครใจ" ของโปรเซสที่ถือครองอยู่นั้นเอง (เมื่อทำเสร็จสิ้นกระบวนการ) ส่วนโปรเซสอื่นๆ หรือแม้แต่ตัวระบบปฏิบัติการเองก็ไม่สามารถเดินเข้าไปริบทรัพยากรกลับคืนมากลางคันได้</p>
+                                    <div class="info-alert">
+                                        <strong>ความหมาย:</strong> หากกระบวนการยังทำงานไม่เสร็จ ไม่มีใครสามารถเดินไปดึงปลั๊กหรือเอาไฟล์งานที่กำลังใช้งานอยู่ออกมาดื้อๆ ได้
+                                    </div>
+                                </div>
+                                <div class="tab-graphic">
+                                    <svg viewBox="0 0 200 200" width="100%" height="100%">
+                                        <circle cx="50" cy="100" r="20" fill="#ffffff" stroke="#10b981" stroke-width="3"/>
+                                        <text x="50" y="104" text-anchor="middle" font-weight="700" fill="#065f46" font-size="10">P1</text>
+
+                                        <rect x="110" y="75" width="50" height="50" rx="5" fill="#eff6ff" stroke="#3b82f6" stroke-width="3"/>
+                                        <text x="135" y="105" text-anchor="middle" fill="#1e3a8a" font-weight="700" font-size="10">File A</text>
+
+                                        <!-- Lock Icon inside resource -->
+                                        <path d="M 130 90 L 130 85 A 5 5 0 0 1 140 85 L 140 90" fill="none" stroke="#ef4444" stroke-width="2"/>
+
+                                        <path d="M 110 100 L 70 100" stroke="#10b981" stroke-width="2" marker-end="url(#arrow)"/>
+                                        <text x="90" y="92" text-anchor="middle" font-size="9" fill="#10b981" font-weight="600">ห้ามแย่ง!</text>
+
+                                        <!-- Red cross line indicating no preemption -->
+                                        <line x1="80" y1="110" x2="100" y2="130" stroke="#ef4444" stroke-width="3"/>
+                                        <line x1="100" y1="110" x2="80" y2="130" stroke="#ef4444" stroke-width="3"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 4 -->
+                        <div class="tab-content" id="cond-4">
+                            <div class="tab-content-grid">
+                                <div class="tab-text">
+                                    <h3>4. Circular Wait (การรอคอยเป็นวงกลม)</h3>
+                                    <p class="lead">การเกิดห่วงโซ่แห่งการรอคอยในลักษณะวงกลมระหว่างโปรเซสและทรัพยากร</p>
+                                    <p>เงื่อนไขนี้ถือเป็นจุดชี้ชะตาที่เป็นรูปธรรมที่สุดของ Deadlock โดยระบุว่า โปรเซสแรก (P0) กำลังรอคอยทรัพยากรที่ถือครองโดยโปรเซสถัดไป (P1) และโปรเซสถัดไปก็รอต่อๆ กันไปเรื่อยๆ จนกระทั่งโปรเซสสุดท้ายในห่วงโซ่ (Pn) กำลังรอคอยทรัพยากรที่โปรเซสแรก (P0) ถือครองอยู่พอดี ส่งผลให้เกิดการรอคอยแบบเป็นวงกลมปิด</p>
+                                    <div class="info-alert">
+                                        <strong>สรุป:</strong> เงื่อนไข 1-3 เป็นปัจจัยเตรียมพร้อม แต่เมื่อเกิดเงื่อนไขที่ 4 (Circular Wait) จะทำให้เกิด Deadlock ทันที!
+                                    </div>
+                                </div>
+                                <div class="tab-graphic">
+                                    <svg viewBox="0 0 200 200" width="100%" height="100%">
+                                        <!-- Circle layout of P1, R1, P2, R2 -->
+                                        <circle cx="50" cy="50" r="15" fill="#ffffff" stroke="#ef4444" stroke-width="2"/>
+                                        <text x="50" y="54" text-anchor="middle" font-size="9" fill="#ef4444" font-weight="700">P1</text>
+
+                                        <circle cx="150" cy="150" r="15" fill="#ffffff" stroke="#ef4444" stroke-width="2"/>
+                                        <text x="150" y="154" text-anchor="middle" font-size="9" fill="#ef4444" font-weight="700">P2</text>
+
+                                        <!-- Resources -->
+                                        <rect x="135" y="35" width="30" height="30" rx="3" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+                                        <text x="150" y="53" text-anchor="middle" font-size="8" fill="#1e3a8a" font-weight="700">R2</text>
+
+                                        <rect x="35" y="135" width="30" height="30" rx="3" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+                                        <text x="50" y="153" text-anchor="middle" font-size="8" fill="#1e3a8a" font-weight="700">R1</text>
+
+                                        <!-- Paths -->
+                                        <!-- R1 is held by P1 -->
+                                        <path d="M 50 135 L 50 65" stroke="#ef4444" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+                                        <!-- P1 requests R2 -->
+                                        <path d="M 65 50 L 135 50" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="2 2" marker-end="url(#arrow-red)"/>
+                                        <!-- R2 is held by P2 -->
+                                        <path d="M 150 65 L 150 135" stroke="#ef4444" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+                                        <!-- P2 requests R1 -->
+                                        <path d="M 135 150 L 65 150" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="2 2" marker-end="url(#arrow-red)"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Resource Allocation Graph (RAG) Simulator Section -->
+        <section id="simulation" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">เครื่องจำลองแผนภาพการจัดสรรทรัพยากร (RAG Simulator)</h2>
+                    <p class="section-subtitle">ทดลองสร้างความสัมพันธ์ระหว่างโปรเซสและทรัพยากร เพื่อทดสอบว่าระบบของคุณจะเกิด Deadlock หรือไม่!</p>
+                </div>
+
+                <div class="simulator-grid">
+                    <!-- Simulator Control Panel -->
+                    <div class="sim-controls-card">
+                        <h3>การตั้งค่าระบบจำลอง</h3>
+                        <p class="help-text">คลิกเลือกปุ่มเพื่อเพิ่ม/ลดความสัมพันธ์ หรือเลือกกรณีตัวอย่างเพื่อเรียนรู้ได้ทันที</p>
+                        
+                        <div class="preset-group">
+                            <label>กรณีตัวอย่างสำเร็จรูป (Presets):</label>
+                            <div class="presets-buttons">
+                                <button class="btn btn-sm btn-outline active" id="btn-preset-clear">ระบบว่างเปล่า</button>
+                                <button class="btn btn-sm btn-outline" id="btn-preset-safe">กรณีที่ปลอดภัย (Safe)</button>
+                                <button class="btn btn-sm btn-outline" id="btn-preset-deadlock">เกิดวงจรอับ (Deadlock)</button>
+                            </div>
+                        </div>
+
+                        <hr class="divider">
+
+                        <div class="interactive-creator">
+                            <label>จัดการเส้นความสัมพันธ์ (Add / Remove Edges):</label>
+                            <div class="control-row">
+                                <span class="arrow-symbol">จาก:</span>
+                                <select id="edge-source" class="select-input">
+                                    <option value="P1">Process 1 (P1)</option>
+                                    <option value="P2">Process 2 (P2)</option>
+                                    <option value="P3">Process 3 (P3)</option>
+                                    <option value="R1">Resource 1 (R1)</option>
+                                    <option value="R2">Resource 2 (R2)</option>
+                                    <option value="R3">Resource 3 (R3)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="control-row">
+                                <span class="arrow-symbol">ไปยัง:</span>
+                                <select id="edge-target" class="select-input">
+                                    <option value="R1" selected>Resource 1 (R1)</option>
+                                    <option value="R2">Resource 2 (R2)</option>
+                                    <option value="R3">Resource 3 (R3)</option>
+                                    <option value="P1">Process 1 (P1)</option>
+                                    <option value="P2">Process 2 (P2)</option>
+                                    <option value="P3">Process 3 (P3)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="action-buttons-row">
+                                <button class="btn btn-primary btn-block" id="btn-add-edge">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    เชื่อมต่อเส้น (Add Edge)
+                                </button>
+                                <button class="btn btn-secondary btn-block" id="btn-remove-edge">ลบเส้นนี้ออก</button>
+                            </div>
+                        </div>
+
+                        <hr class="divider">
+
+                        <!-- Edge List -->
+                        <div class="edges-list-container">
+                            <label>รายการความสัมพันธ์ในระบบปัจจุบัน:</label>
+                            <ul class="edges-list" id="edges-list-ul">
+                                <li class="empty-list-msg">ไม่มีเส้นเชื่อมความสัมพันธ์ในขณะนี้</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Simulator Canvas / SVG Display -->
+                    <div class="sim-display-card">
+                        <div class="sim-display-header">
+                            <div class="legend">
+                                <span class="legend-item"><span class="legend-dot process-dot"></span> โปรเซส (P)</span>
+                                <span class="legend-item"><span class="legend-dot resource-dot"></span> ทรัพยากร (R)</span>
+                            </div>
+                            <div class="status-badge" id="sim-status-badge">
+                                <span class="badge-icon">✓</span>
+                                <span class="badge-text">ปกติ (ไม่มี Deadlock)</span>
+                            </div>
+                        </div>
+
+                        <!-- Canvas area where graph is rendered -->
+                        <div class="rag-canvas-wrapper">
+                            <svg id="rag-canvas" viewBox="0 0 500 400" width="100%" height="100%">
+                                <!-- Dynamic elements will be injected here by app.js -->
+                            </svg>
+                        </div>
+
+                        <div class="sim-guide-alert" id="sim-analysis-text">
+                            <strong>ผลการวิเคราะห์ระบบ:</strong> ระบบยังไม่มีการเชื่อมต่อทรัพยากร กรุณาลองเพิ่มเส้นเชื่อมหรือกดตัวอย่าง Preset ด้านซ้ายเพื่อเรียนรู้
+                        </div>
+                    </div>
+                </div>
+
+                <div class="guide-box">
+                    <h4>💡 คำแนะนำในการสังเกตแผนภาพ RAG (Resource Allocation Graph)</h4>
+                    <ul>
+                        <li><strong>เส้นเชื่อมจาก Resource (สี่เหลี่ยม) ➔ Process (วงกลม)</strong> หมายถึง ทรัพยากรนั้นกำลังถูก **"ครอบครอง (Allocated)"** โดยโปรเซสนั้น</li>
+                        <li><strong>เส้นเชื่อมจาก Process (วงกลม) ➔ Resource (สี่เหลี่ยม)</strong> หมายถึง โปรเซสนั้นกำลัง **"ร้องขอ (Requesting)"** ทรัพยากรดังกล่าวเพื่อใช้งาน</li>
+                        <li>หากมีวงกลมความสัมพันธ์แบบลูกโซ่วนกลับมาที่เดิม (มี Cycle) และทรัพยากรทุกชิ้นมีหน่วยเดียว ระบบจะตกอยู่ในสภาวะ **Deadlock** ทันที ซึ่งเส้นเชื่อมที่เป็นปัญหาจะถูกเปลี่ยนเป็น **<span class="text-danger">สีแดงเข้ม</span>** ให้เห็นเด่นชัด</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Banker's Algorithm Game Section -->
+        <section id="game" class="section bg-light">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">เกมบริหารทรัพยากร: OS Resource Planner</h2>
+                    <p class="section-subtitle">สวมบทบาทเป็นผู้จัดสรรทรัพยากรของระบบปฏิบัติการ หลีกเลี่ยงวงจรอับด้วย "อัลกอริทึมของนายธนาคาร" (Banker's Algorithm)</p>
+                </div>
+
+                <div class="game-dashboard">
+                    <!-- Sidebar: Game Info / Controls -->
+                    <div class="game-info-panel">
+                        <div class="game-score-card">
+                            <span class="game-mode-label">ระดับความยาก</span>
+                            <div class="difficulty-selectors">
+                                <button class="btn btn-sm btn-outline active" data-level="easy">ง่าย (1 ทรัพยากร)</button>
+                                <button class="btn btn-sm btn-outline" data-level="hard">ยาก (3 ทรัพยากร)</button>
+                            </div>
+                        </div>
+
+                        <div class="game-rules-card">
+                            <h3>กติกาการเล่น</h3>
+                            <ol>
+                                <li>คุณมีทรัพยากรในระบบในปริมาณที่จำกัด (แสดงในกล่อง **Available**)</li>
+                                <li>แต่ละโปรเซส (P1 - P4) มีความต้องการทรัพยากรสูงสุดที่ระบุไว้ (**Max**) และได้ครอบครองอยู่บางส่วนแล้ว (**Allocated**)</li>
+                                <li>คุณต้องเลือกแจกจ่ายทรัพยากรที่เหลือ (**Remaining Need**) ให้กับโปรเซสที่ระบบมั่นใจว่าเมื่อแจกไปแล้ว **จะทำงานเสร็จสิ้น** และคืนทรัพยากรทั้งหมดกลับมา</li>
+                                <li>หากคุณกดแจกทรัพยากรให้โปรเซสที่ทำให้ระบบก้าวเข้าสู่สถานะไม่ปลอดภัย (**Unsafe State** คือทรัพยากรที่เหลือไม่เพียงพอที่จะเลี้ยงโปรเซสใดๆ ให้จบงานได้อีกต่อไป) ระบบจะเกิด **Deadlock** และจบเกมทันที!</li>
+                            </ol>
+                        </div>
+
+                        <button class="btn btn-primary btn-block" id="btn-restart-game">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                            เริ่มเกมใหม่ (Restart)
+                        </button>
+                    </div>
+
+                    <!-- Main Game board -->
+                    <div class="game-board-panel">
+                        <!-- Available Resources Bar -->
+                        <div class="available-resources-card">
+                            <h4>ทรัพยากรที่ใช้งานได้ในระบบขณะนี้ (Available Resources)</h4>
+                            <div class="available-list" id="game-available-list">
+                                <!-- Dynamic available resources -->
+                            </div>
+                        </div>
+
+                        <!-- Processes Table/List -->
+                        <div class="game-processes-container">
+                            <h4>รายการโปรเซสที่กำลังรอคิวจัดสรร</h4>
+                            <div class="process-table-header">
+                                <div class="col-name">ชื่อโปรเซส</div>
+                                <div class="col-allocated">ครอบครองอยู่ (Allocated)</div>
+                                <div class="col-max">ต้องการสูงสุด (Max)</div>
+                                <div class="col-need">ยังขาดอีก (Need)</div>
+                                <div class="col-action">การดำเนินการ</div>
+                            </div>
+                            <div class="process-rows" id="game-processes-list">
+                                <!-- Dynamic process cards will be rendered here -->
+                            </div>
+                        </div>
+
+                        <!-- Game Log & Message Center -->
+                        <div class="game-status-log-card">
+                            <div class="log-title">บันทึกสถานะการทำธุรกรรมของ OS:</div>
+                            <div class="log-messages" id="game-log-messages">
+                                <div class="log-entry system-msg">เริ่มระบบ... ยินดีต้อนรับผู้ดูแลระบบปฏิบัติการคนใหม่ โปรดระมัดระวังการจัดสรรทรัพยากร!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Game Success Overlay Modal -->
+        <div class="game-modal" id="game-modal-success">
+            <div class="modal-content">
+                <div class="modal-icon icon-success">🎉</div>
+                <h2>ยินดีด้วย! คุณปฏิบัติงานสำเร็จ</h2>
+                <p>คุณสามารถค้นหาลำดับการทำงานที่ปลอดภัย (Safe Sequence) ได้สำเร็จ ทำให้ทุกโปรเซสประมวลผลเสร็จสิ้นโดยไม่เกิด Deadlock!</p>
+                <div class="safe-seq-display" id="modal-safe-seq">ลำดับการจัดสรรที่ปลอดภัย: P1 ➔ P3 ➔ P2</div>
+                <button class="btn btn-primary" id="btn-close-success">เล่นอีกครั้ง</button>
+            </div>
+        </div>
+
+        <!-- Game Failure Overlay Modal -->
+        <div class="game-modal" id="game-modal-fail">
+            <div class="modal-content">
+                <div class="modal-icon icon-fail">⚠️</div>
+                <h2>ระบบเกิดวงจรอับ (Deadlock!)</h2>
+                <p id="fail-reason-text">คุณจัดสรรทรัพยากรผิดพลาด ส่งผลให้จำนวนทรัพยากรที่เหลือ (Available) ไม่เพียงพอกับความต้องการขั้นต่ำของโปรเซสใดๆ อีกเลย ส่งผลให้ระบบทั้งหมดหยุดทำงานถาวร</p>
+                <div class="danger-state-display">สถานะ: ล้มเหลว (Unsafe State)</div>
+                <button class="btn btn-primary" id="btn-close-fail">ลองใหม่อีกครั้ง</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container footer-container">
+            <div class="footer-info">
+                <h3>สื่อการสอนวิทยาการคอมพิวเตอร์</h3>
+                <p>เรื่อง วงจรอับ (Deadlock) ของระบบปฏิบัติการ ออกแบบและพัฒนาเพื่อส่งเสริมการศึกษาเชิงโต้ตอบ</p>
+            </div>
+            <div class="footer-meta">
+                <p>© 2026 พัฒนาด้วยความรู้เรื่อง OS & Web Technologies</p>
+                <p>ธีม สีฟ้า-ขาว สบายตา เพื่อส่งเสริมสมาธิและการเรียนรู้</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
